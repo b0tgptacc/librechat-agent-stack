@@ -2,6 +2,13 @@
 
 Private deployment repository for the early-stage corporate chat-agent platform.
 
+## Документация на русском
+
+- [Техническое руководство: архитектура, компоненты, развёртывание и эксплуатация](docs/PROJECT-GUIDE-RU.md)
+- [Перенос на облачную LLM: перевод, читаемость документов, логичность ответа и приёмка](docs/CLOUD-DOCUMENT-QUALITY-RU.md)
+
+This is a sanitized integration-source snapshot, not a complete VM backup. Clean-host deployment has not yet been verified.
+
 ## Scope
 
 The platform combines LibreChat with a private AI gateway and controlled agent runtimes:
