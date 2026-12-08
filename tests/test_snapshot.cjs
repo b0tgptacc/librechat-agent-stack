@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('assert');
+const {merge,policyFilter} = require('../agents/access_snapshot.cjs');
+const env={LDAP_SEARCH_FILTER:'(&(sAMAccountName={{username}})(memberOf=allowed))',LDAP_ID:'sAMAccountName'};
+const mongo=[{_id:'a'.repeat(24),email:'alice@corp.local',ldapId:'alice',provider:'ldap'}];
+const ldap=[{samaccountname:['alice'],mail:['alice@corp.local'],useraccountcontrol:['512']}];
+assert.equal(policyFilter(env),'(&(sAMAccountName=*)(memberOf=allowed))');
+assert.equal(merge(mongo,ldap,env)[0].eligible,true);
+assert.equal(merge(mongo,[],env)[0].eligible,false);
+assert.equal(merge(mongo,[{...ldap[0],useraccountcontrol:['514']}],env)[0].eligible,false);
+assert.equal(merge(mongo,[{...ldap[0],mail:['other@corp.local']}],env)[0].eligible,false);
+assert.equal(merge([{...mongo[0],provider:'local'}],ldap,env)[0].eligible,false);
+assert.equal(merge([{...mongo[0],disabled:true}],ldap,env)[0].eligible,false);
+assert.throws(()=>merge(mongo,[ldap[0],ldap[0]],env));
+assert.throws(()=>policyFilter({...env,LDAP_SEARCH_FILTER:'(uid=*)'}));
+console.log('snapshot policy tests passed');

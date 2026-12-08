@@ -1,0 +1,4 @@
+# root-owned 0644; choose cron OR systemd, not both
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * root /usr/bin/python3 /opt/avtom1cgl/agents/access_sync.py >> /var/log/avtom1cgl-access-sync.log 2>&1

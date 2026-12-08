@@ -1,0 +1,46 @@
+[
+  {
+    "file": "anthropic-docx-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/docx/LICENSE.txt",
+    "sha256_utf8": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+    "retrieved_at": "2026-11-10T07:32:01.920543+00:00"
+  },
+  {
+    "file": "anthropic-xlsx-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/xlsx/LICENSE.txt",
+    "sha256_utf8": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+    "retrieved_at": "2026-11-10T07:32:02.161516+00:00"
+  },
+  {
+    "file": "openai-pdf-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/openai/skills/main/skills/.curated/pdf/LICENSE.txt",
+    "sha256_utf8": "4dd13869245e356246a5b770723247bbb80a8f07a181d1d3d873a1734297cdb9",
+    "retrieved_at": "2026-11-10T07:32:56.114270+00:00"
+  },
+  {
+    "file": "rook-LICENSE-MIT",
+    "source_url": "https://raw.githubusercontent.com/ASlava12/rook/main/LICENSE-MIT",
+    "sha256_utf8": "1b6ff3a36f54b9630cd6ecbf25678d278a1b481cf817451f2ce62c874ca911ad",
+    "retrieved_at": "2026-11-10T07:32:55.649418+00:00"
+  },
+  {
+    "source_url": "https://raw.githubusercontent.com/ASlava12/rook/main/optional-skills/document-translation/SKILL.md",
+    "sha256_utf8": "af0067aee46c24f733b294100909e3be205027b8e990e85a0c9851d9b7871333",
+    "retrieved_at": "2026-11-10T07:32:01.952200+00:00"
+  },
+  {
+    "source_url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/docx/SKILL.md",
+    "sha256_utf8": "9e8202e2524a9ed87da67a5b3eaa76e8e6038f4171f8251ad6aaefd34e82a3df",
+    "retrieved_at": "2026-11-10T07:32:01.720654+00:00"
+  },
+  {
+    "source_url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/xlsx/SKILL.md",
+    "sha256_utf8": "caa1e1c29cf974c8d874bf3d0a70838445e7342b570f856ddb3e4a21ef7c7e8b",
+    "retrieved_at": "2026-11-10T07:32:01.736834+00:00"
+  },
+  {
+    "source_url": "https://raw.githubusercontent.com/openai/skills/main/skills/.curated/pdf/SKILL.md",
+    "sha256_utf8": "d108cf2b36355ab37eb5962933f4d09785ec002f3105c506129320209306b9d2",
+    "retrieved_at": "2026-11-10T07:32:01.986704+00:00"
+  }
+]

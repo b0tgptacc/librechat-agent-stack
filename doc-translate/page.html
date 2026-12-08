@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перевод документов</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2433; --muted:#5d6678; --line:#dde1e8; --accent:#2f6fde; --ok:#1f8a4c; --err:#c23b3b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ef; --muted:#9aa3b2; --line:#2e333c; --accent:#6b9bff; --ok:#4cc27e; --err:#ff7a7a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:680px; margin:40px auto; padding:0 16px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.lead { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:16px; }
+  .drop { border:2px dashed var(--line); border-radius:8px; padding:28px; text-align:center; cursor:pointer; color:var(--muted); }
+  .drop.over { border-color:var(--accent); color:var(--text); }
+  .drop b { color:var(--text); }
+  .row { display:flex; gap:12px; align-items:center; margin-top:16px; flex-wrap:wrap; }
+  select, button { font:inherit; padding:8px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:10px 0; }
+  .bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .3s; }
+  .job .name { font-weight:600; word-break:break-all; }
+  .job .stage { color:var(--muted); font-size:14px; }
+  .job a { display:inline-block; margin-right:16px; color:var(--accent); font-weight:600; text-decoration:none; }
+  .job ul { margin:8px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
+  .err { color:var(--err); }
+  .done { color:var(--ok); }
+  .warn { color:#9a6500; font-weight:700; }
+  small { color:var(--muted); }
+  .print-review-option { margin-top:16px; padding:12px; border:1px solid var(--line); border-radius:6px; color:var(--text); overflow-wrap:anywhere; }
+  .print-review-option label { display:flex; align-items:flex-start; gap:8px; }
+  .print-review-option input { flex-shrink:0; margin-top:5px; }
+  .print-review-option p { margin:8px 0 0; font-size:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Перевод документов</h1>
+  <p class="lead">Перевод с контролем структуры документа. Итоговые файлы требуют ручной проверки вёрстки, полноты и смысла; автоматическая QA не гарантирует качество. Персональные данные маскируются, файлы хранятся на сервере компании сутки.</p>
+
+  <div class="card" id="login" hidden>
+    Войдите в <a href="/">чат</a> под своей учётной записью и вернитесь на эту страницу.
+  </div>
+
+  <div class="card" id="form" hidden>
+    <div class="drop" id="drop"><b>Перетащите файл сюда</b> или нажмите, чтобы выбрать<br><small>DOCX или PDF — вёрстка сохраняется; также DOC, RTF, ODT, XLSX (без пересчёта формул); до 50 МБ</small></div>
+    <input type="file" id="file" accept=".docx,.pdf,.doc,.rtf,.odt,.xlsx" hidden>
+    <div class="print-review-option" id="print-review-option" hidden>
+      <label for="print-review"><input type="checkbox" id="print-review" aria-describedby="print-review-warning">Создать отдельную печатную проверочную копию PDF</label>
+      <p id="print-review-warning"><strong>Внимание: копия включает скрытые данные.</strong> Это статический список ячеек, не исходная вёрстка листов и не подтверждение корректной печати XLSX. Формулы не пересчитываются. Включайте только при необходимости.</p>
+    </div>
+    <div class="row">
+      <label for="target">Перевести на</label>
+      <select id="target"><option value="ru">русский</option><option value="en">английский</option><option value="zh">китайский</option></select>
+      <button class="primary" id="go" disabled>Перевести</button>
+    </div>
+  </div>
+
+  <div id="jobs"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let chosen = null;
+
+function pick(f) {
+  chosen = f;
+  $("print-review").checked = false;
+  $("print-review-option").hidden = !/\.xlsx$/i.test(f.name);
+  $("drop").innerHTML = "<b>" + f.name.replace(/[<>&]/g, "") + "</b><br><small>нажмите, чтобы выбрать другой</small>";
+  $("go").disabled = false;
+}
+$("drop").onclick = () => $("file").click();
+$("file").onchange = (e) => e.target.files[0] && pick(e.target.files[0]);
+["dragover", "dragenter"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", (e) => e.dataTransfer.files[0] && pick(e.dataTransfer.files[0]));
+
+function card(id, name) {
+  const el = document.createElement("div");
+  el.className = "card job";
+  el.innerHTML = '<div class="name"></div><div class="stage">в очереди</div><div class="bar"><i></i></div><div class="links"></div><ul></ul>';
+  el.querySelector(".name").textContent = name;
+  $("jobs").prepend(el);
+  return el;
+}
+
+async function poll(id, el) {
+  const r = await fetch("api/jobs/" + id);
+  if (!r.ok) { el.querySelector(".stage").innerHTML = '<span class="err">задание не найдено</span>'; return; }
+  const j = await r.json();
+  const pct = (j.status === "done" || j.status === "done_with_warnings") ? 100 : j.total ? Math.round(80 * j.done / j.total) + 10 : 5;
+  el.querySelector(".bar i").style.width = pct + "%";
+  el.querySelector(".stage").textContent = j.stage + (j.stage === "перевод" && j.total ? ` — ${j.done} из ${j.total} абзацев` : "");
+  el.querySelector("ul").innerHTML = "";
+  (j.notes || []).forEach((n) => { const li = document.createElement("li"); li.textContent = n; el.querySelector("ul").append(li); });
+  if (j.status === "done") {
+    el.querySelector(".stage").innerHTML = '<span class="done">готово</span>';
+    el.querySelector(".links").innerHTML = jobLinks(id, j.files);
+    return;
+  }
+  if (j.status === "done_with_warnings") {
+    el.querySelector(".stage").innerHTML = '<span class="warn">требуется ручная проверка смысла и вёрстки — автоматическая QA не подтверждает качество перевода</span>';
+    el.querySelector(".links").innerHTML = jobLinks(id, j.files);
+    return;
+  }
+  if (j.status === "error") {
+    el.querySelector(".stage").textContent = j.error || j.stage;
+    el.querySelector(".links").innerHTML = jobLinks(id, j.files);
+    const resume = document.createElement("button");
+    resume.textContent = "Возобновить с проверенных сегментов";
+    resume.onclick = async () => {
+      resume.disabled = true;
+      const response = await fetch("api/jobs/" + id + "/resume", {method:"POST"});
+      if (response.ok) { resume.remove(); poll(id, el); }
+      else { resume.disabled = false; el.querySelector(".stage").textContent = "Не удалось возобновить: " + response.status; }
+    };
+    el.querySelector(".links").append(resume);
+    return;
+  }
+  setTimeout(() => poll(id, el), 2000);
+}
+
+function jobLinks(id, files) {
+  const labels = {xlsx: "Скачать XLSX (проверить)", docx: "Скачать DOCX", pdf: "Скачать PDF", review_pdf: "Печатная проверочная копия (PDF; не исходная вёрстка)", qa_report: "Отчёт QA (JSON)"};
+  return Object.keys(labels).filter((key) => files && files[key])
+    .map((key) => `<a href="api/jobs/${id}/${key}">${labels[key]}</a>`).join("");
+}
+
+$("go").onclick = async () => {
+  if (!chosen) return;
+  $("go").disabled = true;
+  const fd = new FormData();
+  fd.append("file", chosen);
+  fd.append("target", $("target").value);
+  fd.append("print_review", /\.xlsx$/i.test(chosen.name) && $("print-review").checked ? "true" : "false");
+  const el = card(null, chosen.name);
+  const r = await fetch("api/jobs", { method: "POST", body: fd });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { el.querySelector(".stage").innerHTML = '<span class="err"></span>'; el.querySelector(".err").textContent = j.error || "Не удалось загрузить файл"; $("go").disabled = false; return; }
+  poll(j.id, el);
+  $("go").disabled = false;
+};
+
+// задания этого пользователя (в том числе запущенные из чата) и ?job=<id> из ссылки агента
+async function loadJobs() {
+  const r = await fetch("api/jobs");
+  if (!r.ok) return;
+  const list = await r.json();
+  list.reverse().forEach((j) => poll(j.id, card(j.id, j.name)));
+}
+fetch("api/me").then((r) => r.json()).then((m) => {
+  $(m.authenticated ? "form" : "login").hidden = false;
+  if (m.authenticated) loadJobs();
+});
+</script>
+</body>
+</html>
